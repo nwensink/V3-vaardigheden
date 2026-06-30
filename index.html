@@ -1,0 +1,498 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{max-width:680px;margin:0 auto;padding:1.5rem 1rem}
+h1{font-size:22px;font-weight:500;color:#7C3D0A;margin-bottom:4px}
+.sub{font-size:14px;color:#A0522D;margin-bottom:1.25rem}
+.topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:1.25rem}
+.score-box{display:flex;gap:8px}
+.score-pill{background:#FEF3C7;border:0.5px solid #F59E0B;border-radius:20px;padding:4px 14px;font-size:13px;font-weight:500;color:#92400E}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filter-btn{background:#FFF7ED;border:0.5px solid #FCD34D;border-radius:20px;padding:5px 14px;font-size:13px;cursor:pointer;color:#92400E;transition:all .15s}
+.filter-btn.active,.filter-btn:hover{background:#F59E0B;color:#fff;border-color:#F59E0B}
+.card{background:#FFFBF5;border:0.5px solid #FCD34D;border-radius:14px;padding:1.5rem;margin-bottom:1rem}
+.tag{display:inline-block;background:#FEF3C7;color:#92400E;border-radius:10px;font-size:11px;padding:2px 10px;margin-bottom:.75rem;border:0.5px solid #FDE68A;font-weight:500}
+.qtext{font-size:16px;color:var(--color-text-primary);line-height:1.75;margin-bottom:1rem}
+.tbl{border-collapse:collapse;margin:.5rem 0 1rem;font-size:14px}
+.tbl td,.tbl th{border:0.5px solid #FCD34D;padding:6px 14px;text-align:center;background:#FFFBF5;color:var(--color-text-primary)}
+.tbl th{background:#FEF3C7;color:#7C3D0A;font-weight:500}
+input[type=text].ans-input{width:100%;max-width:340px;padding:8px 14px;border:1px solid #FCD34D;border-radius:8px;font-size:15px;color:var(--color-text-primary);background:#FFFEF7;margin-bottom:.75rem}
+input[type=text].ans-input:focus{outline:none;border-color:#F59E0B;box-shadow:0 0 0 2px #FDE68A}
+.mc-opts{display:flex;flex-direction:column;gap:7px;margin-bottom:1rem}
+.mc-opt{display:flex;align-items:center;gap:10px;padding:9px 14px;border:0.5px solid #FCD34D;border-radius:9px;cursor:pointer;font-size:14px;color:var(--color-text-primary);background:#FFFBF5;transition:all .12s;-webkit-user-select:none;user-select:none}
+.mc-opt:hover{background:#FEF3C7;border-color:#F59E0B}
+.mc-opt.selected{background:#FEF3C7;border-color:#F59E0B;font-weight:500}
+.mc-opt.correct{background:#D1FAE5;border-color:#34D399;color:#065F46}
+.mc-opt.wrong{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B}
+.mc-dot{width:16px;height:16px;border-radius:50%;border:1.5px solid #FCD34D;flex-shrink:0}
+.mc-opt.selected .mc-dot,.mc-opt.correct .mc-dot{background:#F59E0B;border-color:#F59E0B}
+.mc-opt.wrong .mc-dot{background:#EF4444;border-color:#EF4444}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:.75rem;align-items:center}
+.btn{padding:9px 22px;border-radius:9px;font-size:14px;font-weight:500;cursor:pointer;border:1.5px solid;transition:all .14s}
+.btn-primary{background:#F59E0B;border-color:#D97706;color:#fff}
+.btn-primary:hover{background:#D97706}
+.btn-primary:disabled{background:#FDE68A;border-color:#FCD34D;color:#A07040;cursor:not-allowed}
+.btn-sec{background:#FFFBF5;border-color:#FCD34D;color:#92400E}
+.btn-sec:hover{background:#FEF3C7}
+.btn-skip{background:transparent;border:1.5px solid #E5D0B0;color:#B07040;font-size:13px;padding:7px 16px;border-radius:9px;cursor:pointer;transition:all .14s}
+.btn-skip:hover{background:#FEF3C7;border-color:#FCD34D}
+.feedback{border-radius:10px;padding:1rem 1.1rem;font-size:14px;margin-top:.75rem;line-height:1.75}
+.fb-correct{background:#D1FAE5;border:0.5px solid #34D399;color:#065F46}
+.fb-wrong{background:#FEF0E7;border:0.5px solid #FB923C;color:#7C2D12}
+.fb-skip{background:#F5F0E8;border:0.5px solid #E5D0B0;color:#7C5C30}
+.fb-title{font-weight:500;font-size:15px;margin-bottom:.4rem}
+.step{margin:.22rem 0;padding-left:.75rem;border-left:2px solid #FCA5A5;border-radius:0}
+.step-ok{border-left-color:#34D399}
+.step-skip{border-left-color:#D4A96A}
+.loading-dots{display:inline-flex;gap:4px;align-items:center;padding:.5rem 0}
+.loading-dots span{width:7px;height:7px;background:#F59E0B;border-radius:50%;animation:ld .8s infinite alternate}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes ld{from{opacity:.3;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.progress{font-size:12px;color:#A07040;text-align:right;margin-top:.5rem}
+.hint{font-size:12px;color:#B07040;margin-top:4px;font-style:italic}
+.mfrac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 3px}
+.mfrac .num{border-bottom:1.5px solid currentColor;padding:0 3px 1px;font-size:.95em}
+.mfrac .den{padding:1px 3px 0;font-size:.95em}
+</style>
+
+<h2 class="sr-only">Wiskunde oefenwebsite VWO — Functies, Statistiek, Vergelijkingen en Algebra</h2>
+<div class="wrap">
+  <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:4px">
+    <h1>Wiskunde oefenen</h1>
+    <span style="font-size:12px;color:#A07040">VWO</span>
+  </div>
+  <div class="sub">Oefen eindeloos — elke vraag is een nieuwe variant</div>
+  <div class="topbar">
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('alles',this)">Alles</button>
+      <button class="filter-btn" onclick="setFilter('functies',this)">Functies</button>
+      <button class="filter-btn" onclick="setFilter('statistiek',this)">Statistiek</button>
+      <button class="filter-btn" onclick="setFilter('vergelijkingen',this)">Vergelijkingen</button>
+      <button class="filter-btn" onclick="setFilter('algebra',this)">Algebra</button>
+    </div>
+    <div class="score-box">
+      <div class="score-pill">✓ <span id="sc-goed">0</span></div>
+      <div class="score-pill" style="background:#FEE2E2;border-color:#FCA5A5;color:#7F1D1D">✗ <span id="sc-fout" style="color:#7F1D1D">0</span></div>
+      <div class="score-pill" style="background:#F5F0E8;border-color:#E5D0B0;color:#7C5C30">→ <span id="sc-skip" style="color:#7C5C30">0</span></div>
+    </div>
+  </div>
+  <div class="card" id="q-card">
+    <div class="tag" id="q-tag">Algebra</div>
+    <div class="qtext" id="q-text">Laden...</div>
+    <div id="q-table"></div>
+    <div id="q-input-area"></div>
+    <div id="q-feedback"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-check" onclick="checkAnswer()" disabled>Controleer</button>
+      <button class="btn btn-sec" id="btn-next" onclick="nextQuestion()" style="display:none">Volgende vraag →</button>
+      <button class="btn btn-skip" id="btn-skip" onclick="skipQuestion()">Sla over</button>
+    </div>
+    <div class="progress" id="q-progress"></div>
+  </div>
+</div>
+
+<script>
+const R=()=>Math.random();
+const ri=(a,b)=>Math.floor(R()*(b-a+1))+a;
+const pick=arr=>arr[ri(0,arr.length-1)];
+const rnd=(v,d=2)=>+v.toFixed(d);
+const fmt=n=>{if(Number.isInteger(n))return String(n);return String(rnd(n,2)).replace('.',',')};
+function gcd(a,b){return b===0?Math.abs(a):gcd(b,a%b);}
+
+function frac(num,den){
+  const g=gcd(Math.abs(num),Math.abs(den));
+  const n=num/g, d=den/g;
+  if(d===1) return String(n);
+  if(d<0) return frac(-n,-d);
+  return `<span class="mfrac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+}
+function fracTxt(num,den){
+  const g=gcd(Math.abs(num),Math.abs(den));
+  const n=num/g, d=den/g;
+  if(d===1) return String(n);
+  if(d<0) return fracTxt(-n,-d);
+  return `${n}/${d}`;
+}
+function fracHTML(num,den,extra=''){
+  const g=gcd(Math.abs(num),Math.abs(den));
+  const n=num/g, d=den/g;
+  if(d===1) return `${n}${extra}`;
+  if(d<0) return fracHTML(-n,-d,extra);
+  return `<span class="mfrac"><span class="num">${n}${extra}</span><span class="den">${d}</span></span>`;
+}
+
+let score={goed:0,fout:0,skip:0};
+let currentQ=null, answered=false, currentFilter='alles', qCount=0;
+
+function setFilter(f,btn){
+  currentFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  nextQuestion();
+}
+function updateScore(){
+  document.getElementById('sc-goed').textContent=score.goed;
+  document.getElementById('sc-fout').textContent=score.fout;
+  document.getElementById('sc-skip').textContent=score.skip;
+}
+
+const GENERATORS={
+  functies:[genLinTabel,genLinPunten,genEvenwijdig,genHerkVerbandMC,genRechtEvenredigMC,genExpTabel,genBijzondereLijn],
+  statistiek:[genGroeifactorMC,genProcentVanProcent,genBtwKorting,genGemiddelde,genMediaanMC,genKlassenFreq],
+  vergelijkingen:[genSnijpunt,genStelselSubst,genStelselMC],
+  algebra:[genHaakjesWeg,genVereenvoudigMacht,genHerleidKwadraat,genKwadratenABC,genKwadraatVoltooien,genVereenvoudigBreuk,genHerleidProduct]
+};
+
+function getPool(){
+  if(currentFilter==='alles') return Object.values(GENERATORS).flat();
+  return GENERATORS[currentFilter]||[];
+}
+
+function nextQuestion(){
+  answered=false;
+  currentQ=pick(getPool())();
+  qCount++;
+  renderQuestion();
+}
+function skipQuestion(){
+  if(answered) return nextQuestion();
+  score.skip++;updateScore();answered=true;
+  document.getElementById('q-feedback').innerHTML=`<div class="feedback fb-skip"><div class="fb-title">Overgeslagen — het antwoord:</div>${currentQ.uitleg.map(s=>`<div class="step step-skip">${s}</div>`).join('')}</div>`;
+  document.getElementById('btn-next').style.display='inline-block';
+  document.getElementById('btn-check').disabled=true;
+  document.getElementById('btn-skip').style.display='none';
+}
+function renderQuestion(){
+  const q=currentQ;
+  document.getElementById('q-tag').textContent=q.tag;
+  document.getElementById('q-text').innerHTML=q.vraag;
+  document.getElementById('q-feedback').innerHTML='';
+  document.getElementById('btn-next').style.display='none';
+  document.getElementById('btn-skip').style.display='inline-block';
+  document.getElementById('q-progress').textContent=`Vraag ${qCount}`;
+  const tbl=document.getElementById('q-table');tbl.innerHTML='';
+  if(q.tabel) tbl.innerHTML=renderTable(q.tabel);
+  const ia=document.getElementById('q-input-area');ia.innerHTML='';
+  const btn=document.getElementById('btn-check');btn.disabled=false;
+  if(q.type==='open'){
+    const inp=document.createElement('input');
+    inp.type='text';inp.className='ans-input';inp.placeholder='Jouw antwoord...';inp.id='open-ans';
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!answered)checkAnswer()});
+    ia.appendChild(inp);
+    if(q.hint){const h=document.createElement('div');h.className='hint';h.textContent=q.hint;ia.appendChild(h);}
+    setTimeout(()=>inp.focus(),50);
+  } else {
+    const d=document.createElement('div');d.className='mc-opts';
+    q.opties.forEach((opt,i)=>{
+      const o=document.createElement('div');o.className='mc-opt';o.dataset.i=i;
+      o.innerHTML=`<span class="mc-dot"></span><span>${opt}</span>`;
+      o.onclick=()=>{if(answered)return;document.querySelectorAll('.mc-opt').forEach(x=>x.classList.remove('selected'));o.classList.add('selected');btn.disabled=false;};
+      d.appendChild(o);
+    });
+    ia.appendChild(d);btn.disabled=true;
+  }
+}
+function renderTable(t){
+  let h='<table class="tbl"><tr>';
+  t[0].forEach(x=>h+=`<th>${x}</th>`);h+='</tr><tr>';
+  t[1].forEach(x=>h+=`<td>${x}</td>`);
+  return h+'</tr></table>';
+}
+async function checkAnswer(){
+  if(answered)return;
+  const q=currentQ,fb=document.getElementById('q-feedback'),btn=document.getElementById('btn-check');
+  btn.disabled=true;answered=true;document.getElementById('btn-skip').style.display='none';
+  if(q.type==='mc'){
+    const sel=document.querySelector('.mc-opt.selected');
+    if(!sel){btn.disabled=false;answered=false;document.getElementById('btn-skip').style.display='inline-block';return;}
+    const idx=+sel.dataset.i,correct=idx===q.correct;
+    document.querySelectorAll('.mc-opt').forEach((o,i)=>{
+      if(i===q.correct)o.classList.add('correct');
+      else if(i===idx&&!correct)o.classList.add('wrong');
+    });
+    showFeedback(correct,q);
+  } else {
+    const raw=document.getElementById('open-ans').value.trim();
+    if(!raw){btn.disabled=false;answered=false;document.getElementById('btn-skip').style.display='inline-block';return;}
+    fb.innerHTML='<div class="loading-dots"><span></span><span></span><span></span></div>';
+    showFeedback(await checkWithAI(q,raw),q);
+  }
+}
+async function checkWithAI(q,antwoord){
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:10,messages:[{role:'user',content:`Je bent een Nederlandse wiskundeleraar VWO. Beoordeel of het antwoord correct is.
+Vraag: ${q.vraag.replace(/<[^>]+>/g,' ')}
+Juist antwoord: ${q.antwoord}
+Antwoord leerling: "${antwoord}"
+Wees soepel met notatie (komma/punt, spaties, volgorde termen, x^2 vs x²). Antwoord ALLEEN: JUIST of FOUT`}]})});
+    return((await resp.json())?.content?.[0]?.text||'').trim().toUpperCase().includes('JUIST');
+  }catch(e){return antwoord.replace(',','.').trim()===String(q.antwoord).replace(',','.').trim();}
+}
+function showFeedback(correct,q){
+  const fb=document.getElementById('q-feedback');
+  if(correct){score.goed++;fb.innerHTML=`<div class="feedback fb-correct"><div class="fb-title">✓ Goed!</div>${q.uitleg.map(s=>`<div class="step step-ok">${s}</div>`).join('')}</div>`;}
+  else{score.fout++;fb.innerHTML=`<div class="feedback fb-wrong"><div class="fb-title">✗ Helaas — het juiste antwoord is: <strong>${q.antwoord}</strong></div>${q.uitleg.map(s=>`<div class="step">${s}</div>`).join('')}</div>`;}
+  updateScore();document.getElementById('btn-next').style.display='inline-block';
+}
+
+function tx(c,v){if(c===0)return'';if(c===1)return v;if(c===-1)return`-${v}`;return`${c}${v}`;}
+function pm(n){return n<0?` - ${Math.abs(n)}`:(n>0?` + ${n}`:'');}
+function pml(c,v){if(c===0)return'';if(c===1)return` + ${v}`;if(c===-1)return` - ${v}`;return c>0?` + ${c}${v}`:` - ${Math.abs(c)}${v}`;}
+
+/* ── FUNCTIES ── */
+function genLinTabel(){
+  const a=pick([-3,-2,-1,1,2,3]),b=ri(-6,6),xs=[0,1,2,3,4],ys=xs.map(x=>a*x+b);
+  return{tag:'Functies',type:'open',hint:'Gebruik de notatie: y = ...x + ...',
+    vraag:'Stel de formule op voor het lineaire verband in de tabel.',
+    tabel:[['x',...xs],['y',...ys]],antwoord:`y = ${a}x + ${b}`,
+    uitleg:[`RC = Δy/Δx = ${a}`,`b = ${b}`,`Formule: y = ${a}x + ${b}`]};
+}
+function genLinPunten(){
+  const a=pick([-3,-2,-1,1,2,3]),b=ri(-8,8),x1=ri(-3,3),y1=a*x1+b,x2=x1+ri(2,5),y2=a*x2+b;
+  return{tag:'Functies',type:'open',
+    vraag:`Lijn <i>l</i> gaat door (${x1}, ${y1}) en (${x2}, ${y2}). Geef de formule.`,
+    tabel:null,antwoord:`y = ${a}x + ${b}`,
+    uitleg:[`RC = (${y2}-${y1}) / (${x2}-${x1}) = ${a}`,`b = ${y1} - ${a}·${x1} = ${b}`,`y = ${a}x + ${b}`]};
+}
+function genEvenwijdig(){
+  const a=pick([-4,-3,-2,2,3,4]),b0=ri(-5,5),px=ri(-3,5),py=ri(-6,6),b=py-a*px;
+  return{tag:'Functies',type:'open',
+    vraag:`Lijn <i>m</i> is evenwijdig aan <i>y</i> = ${a}x + ${b0} en gaat door (${px}, ${py}). Formule?`,
+    tabel:null,antwoord:`y = ${a}x + ${b}`,
+    uitleg:[`Evenwijdig → RC = ${a}`,`${py} = ${a}·${px} + b → b = ${b}`,`y = ${a}x + ${b}`]};
+}
+function genHerkVerbandMC(){
+  const lin=R()<0.5,a=pick([2,3,-2]),b=ri(1,6),g=pick([2,3]),s=ri(2,8);
+  const xs=[0,1,2,3,4],ys=lin?xs.map(x=>a*x+b):xs.map(x=>rnd(s*Math.pow(g,x)));
+  const opties=['Lineair verband','Exponentieel verband','Recht evenredig','Kwadratisch'];
+  const correct=lin?0:1;
+  return{tag:'Functies',type:'mc',vraag:'Welk type verband past bij de tabel?',
+    tabel:[['x',...xs],['y',...ys]],opties,correct,antwoord:opties[correct],
+    uitleg:[lin?`Δy = ${a} is constant → lineair`:`Quotiënt = ${g} constant → exponentieel`]};
+}
+function genRechtEvenredigMC(){
+  const a=ri(2,6),b=ri(1,4),g=pick([2,3]);
+  const opties=[`y = ${a}x`,`y = ${a}x + ${b}`,`y = ${a}·${g}^x`,`y = ${a}x²`].sort(()=>R()-0.5);
+  const correct=opties.indexOf(`y = ${a}x`);
+  return{tag:'Functies',type:'mc',vraag:'Welke formule toont een <strong>recht evenredig</strong> verband?',
+    tabel:null,opties,correct,antwoord:`y = ${a}x`,
+    uitleg:['Recht evenredig: door oorsprong (b=0) én y/x constant.',`Alleen y = ${a}x voldoet.`]};
+}
+function genExpTabel(){
+  const g=pick([2,3,0.5]),s=pick([1,2,4,8,16,32]),xs=[0,1,2,3,4,5],ys=xs.map(x=>rnd(s*Math.pow(g,x),2));
+  const hi=pick([3,4,5]),dy=[...ys];dy[hi]='...';
+  return{tag:'Functies',type:'open',vraag:'Wat is de ontbrekende waarde in de exponentiële tabel?',
+    tabel:[['x',...xs],['y',...dy]],antwoord:fmt(ys[hi]),
+    uitleg:[`Groeifactor = ${fmt(g)}`,`Formule: y = ${s}·${fmt(g)}^x`,`x=${hi}: y = ${fmt(ys[hi])}`]};
+}
+function genBijzondereLijn(){
+  const hor=R()<0.5,c=ri(-4,8),x1=ri(-3,4),x2=x1+ri(2,5),y1=ri(-3,6),y2=y1+ri(2,5);
+  const opties=hor?[`y = ${c}`,`x = ${c}`,`y = 0`,`x = 0`]:[`x = ${c}`,`y = ${c}`,`y = 0`,`x = 0`];
+  return{tag:'Functies',type:'mc',
+    vraag:hor?`Lijn gaat door (${x1},${c}) en (${x2},${c}). Welke formule klopt?`:`Lijn gaat door (${c},${y1}) en (${c},${y2}). Welke formule klopt?`,
+    tabel:null,opties,correct:0,antwoord:opties[0],
+    uitleg:[hor?`Beide y=${c} → horizontale lijn → y=${c}`:`Beide x=${c} → verticale lijn → x=${c}`]};
+}
+
+/* ── STATISTIEK ── */
+function genGroeifactorMC(){
+  const pct=pick([3,7,8,12,15,25,30,0.5,1.5]),toe=R()<0.6;
+  const g=rnd(toe?1+pct/100:1-pct/100,5);
+  const f1=rnd(toe?1-pct/100:1+pct/100,5);
+  const opties=[fmt(g),fmt(f1),fmt(rnd(pct/100,4)),fmt(rnd(1+pct/100+0.1,3))].sort(()=>R()-0.5);
+  return{tag:'Statistiek',type:'mc',vraag:`Groeifactor bij <strong>${toe?'toename':'afname'} van ${fmt(pct)}%</strong>?`,
+    tabel:null,opties,correct:opties.indexOf(fmt(g)),antwoord:fmt(g),
+    uitleg:[toe?`1 + ${fmt(pct)}/100 = ${fmt(g)}`:`1 - ${fmt(pct)}/100 = ${fmt(g)}`]};
+}
+function genProcentVanProcent(){
+  const p1=pick([10,20,25,30,40,50,60,75]),p2=pick([10,15,20,25,30,40,50]),basis=pick([200,400,500,800,1200,1500,2400]);
+  const uitk=rnd(p1/100*p2/100*basis,2);
+  return{tag:'Statistiek',type:'open',vraag:`Bereken ${p1}% van ${p2}% van ${basis}.`,
+    tabel:null,antwoord:fmt(uitk),uitleg:[`${p1/100} × ${p2/100} × ${basis} = ${fmt(uitk)}`]};
+}
+function genBtwKorting(){
+  const prijs=pick([25,30,35,40,50,60,80,100,120,150]),btw=pick([9,21]),korting=pick([5,10,12.5,15,20]);
+  const na=rnd(prijs*(1-korting/100)*(1+btw/100),2);
+  return{tag:'Statistiek',type:'open',hint:'Noteer in euro, bijv. 42,35',
+    vraag:`Product €${prijs},- excl. ${btw}% btw, ${fmt(korting)}% korting. Prijs incl. btw na korting?`,
+    tabel:null,antwoord:`€${fmt(na)}`,
+    uitleg:[`Na korting: ${prijs} × ${fmt(1-korting/100)} = €${fmt(rnd(prijs*(1-korting/100),2))}`,`Incl. btw: × ${fmt(1+btw/100)} = €${fmt(na)}`]};
+}
+function genGemiddelde(){
+  const n=ri(4,8),vals=Array.from({length:n},()=>ri(0,10));
+  const som=vals.reduce((a,b)=>a+b,0),gem=rnd(som/n,2);
+  return{tag:'Statistiek',type:'open',vraag:`Bereken het gemiddelde van: ${vals.join(', ')}`,
+    tabel:null,antwoord:fmt(gem),uitleg:[`Som = ${som}`,`Gemiddelde = ${som} / ${n} = ${fmt(gem)}`]};
+}
+function genMediaanMC(){
+  const n=ri(6,12),vals=Array.from({length:n},()=>ri(1,20)).sort((a,b)=>a-b);
+  const med=n%2===0?(vals[n/2-1]+vals[n/2])/2:vals[(n-1)/2];
+  const opties=[fmt(med),fmt(med+1),fmt(med-0.5),fmt(med+2)].sort(()=>R()-0.5);
+  return{tag:'Statistiek',type:'mc',vraag:`Gesorteerde reeks: ${vals.join(', ')}<br>Wat is de <strong>mediaan</strong>?`,
+    tabel:null,opties,correct:opties.indexOf(fmt(med)),antwoord:fmt(med),
+    uitleg:[`n = ${n}`,n%2===0?`Gem. van ${n/2}e en ${n/2+1}e waarde = (${vals[n/2-1]}+${vals[n/2]}) / 2 = ${fmt(med)}`:`${(n+1)/2}e waarde = ${fmt(med)}`]};
+}
+function genKlassenFreq(){
+  const breedte=pick([4,5,10]),kl=4,freqs=Array.from({length:kl},()=>ri(2,10));
+  const mi=freqs.indexOf(Math.max(...freqs)),start=ri(0,3)*breedte;
+  const kn=freqs.map((_,i)=>`[${start+i*breedte}, ${start+(i+1)*breedte})`);
+  return{tag:'Statistiek',type:'mc',vraag:'Welke klasse is de <strong>modale klasse</strong>?',
+    tabel:[['Klasse',...kn],['Frequentie',...freqs]],opties:kn,correct:mi,antwoord:kn[mi],
+    uitleg:[`Hoogste frequentie: ${Math.max(...freqs)}`,`Modale klasse: ${kn[mi]}`]};
+}
+
+/* ── VERGELIJKINGEN ── */
+function genSnijpunt(){
+  const a1=pick([-3,-2,-1,1,2,3,4]),b1=ri(-8,8);
+  const a2=pick([-3,-2,-1,1,2,3,4].filter(x=>x!==a1)),b2=ri(-8,8);
+  const x=rnd((b2-b1)/(a1-a2),2),y=rnd(a1*x+b1,2);
+  return{tag:'Vergelijkingen',type:'open',hint:'Noteer als: (x, y)',
+    vraag:`Bereken het snijpunt van <i>y</i> = ${a1}x + ${b1} en <i>y</i> = ${a2}x + ${b2}.`,
+    tabel:null,antwoord:`(${fmt(x)}, ${fmt(y)})`,
+    uitleg:[`${a1}x + ${b1} = ${a2}x + ${b2}`,`${a1-a2}x = ${b2-b1} → x = ${fmt(x)}`,`y = ${fmt(y)}`,`S = (${fmt(x)}, ${fmt(y)})`]};
+}
+function genStelselSubst(){
+  const xs=ri(-4,4),ys=ri(-4,4),a=pick([-2,-1,1,2,3]),b=ys-a*xs;
+  const c=pick([-2,-1,1,2,3]),d=pick([-2,-1,1,2,3]),r=c*xs+d*ys;
+  return{tag:'Vergelijkingen',type:'open',hint:'Schrijf als: x = ..., y = ...',
+    vraag:`Los op:<br>&nbsp;&nbsp;&nbsp;<i>y</i> = ${a}x + ${b}<br>&nbsp;&nbsp;&nbsp;${c}x + ${d}y = ${r}`,
+    tabel:null,antwoord:`x = ${xs}, y = ${ys}`,
+    uitleg:[`Substitueer y = ${a}x + ${b} in vgl 2`,`Los op → x = ${xs}`,`y = ${ys}`,`Oplossing: x = ${xs}, y = ${ys}`]};
+}
+function genStelselMC(){
+  const xs=ri(-3,4),ys=ri(-3,4),a=pick([1,2,3]),b=pick([1,2,3]),r1=a*xs+b*ys;
+  const p=pick([1,2,-1,-2]),q=pick([1,2,-1,-2]),r2=p*xs+q*ys;
+  const ans=`(${xs}, ${ys})`;
+  const opties=[ans,`(${xs+1}, ${ys})`,`(${xs}, ${ys+1})`,`(${xs-1}, ${ys-1})`].sort(()=>R()-0.5);
+  return{tag:'Vergelijkingen',type:'mc',
+    vraag:`Oplossing van:<br>&nbsp;&nbsp;&nbsp;${a}x + ${b}y = ${r1}<br>&nbsp;&nbsp;&nbsp;${p}x + ${q}y = ${r2}`,
+    tabel:null,opties,correct:opties.indexOf(ans),antwoord:ans,
+    uitleg:[`Controleer: ${a}·${xs} + ${b}·${ys} = ${r1} ✓`,`${p}·${xs} + ${q}·${ys} = ${r2} ✓`,`Oplossing: (${xs}, ${ys})`]};
+}
+
+/* ── ALGEBRA ── */
+function genHaakjesWeg(){
+  const a=pick([2,3,-2,-3,1,-1]),b=ri(-5,5),c=pick([2,3,-2,-3,1,-1]),d=ri(-5,5);
+  const A=a*c,B=a*d+b*c,C=b*d;
+  function poly(A,B,C){
+    let s='';
+    s+=A===1?'x²':(A===-1?'-x²':`${A}x²`);
+    if(B!==0) s+=B>0?` + ${B===1?'':B}x`:` - ${Math.abs(B)===1?'':Math.abs(B)}x`;
+    if(C!==0) s+=C>0?` + ${C}`:` - ${Math.abs(C)}`;
+    return s;
+  }
+  const antw=poly(A,B,C);
+  const fa=a>=0?`${a===1?'':a}x`:`${a===-1?'-':a}x`,fb=b>=0?` + ${b}`:` - ${Math.abs(b)}`;
+  const fc=c>=0?`${c===1?'':c}x`:`${c===-1?'-':c}x`,fd=d>=0?` + ${d}`:` - ${Math.abs(d)}`;
+  return{tag:'Algebra',type:'open',hint:'Schrijf als ax² + bx + c',
+    vraag:`Schrijf zonder haakjes:<br><i>f</i>(x) = (${fa}${fb})(${fc}${fd})`,
+    tabel:null,antwoord:antw,
+    uitleg:[`${a}x · ${c}x = ${A}x²`,`${a}x · ${d>=0?d:'('+d+')'} + ${b>=0?b:'('+b+')'} · ${c}x = ${B}x`,`${b>=0?b:'('+b+')'} · ${d>=0?d:'('+d+')'} = ${C}`,`Uitkomst: ${antw}`]};
+}
+
+function genVereenvoudigMacht(){
+  const type=pick(['kwadraat','delen','wortel-product','vermenigvuldig']);
+  if(type==='kwadraat'){
+    const a=pick([2,3,-2,-3]),n=ri(2,4),A=a*a,N=n*2;
+    return{tag:'Algebra',type:'open',hint:'Schrijf als ax^n, bijv. 4x^6',
+      vraag:`Vereenvoudig: <i>f</i>(x) = (${a}x<sup>${n}</sup>)²`,
+      tabel:null,antwoord:`${A}x^${N}`,
+      uitleg:[`(${a})² = ${A}`,`(x^${n})² = x^${N}`,`Uitkomst: ${A}x^${N}`]};
+  }
+  if(type==='delen'){
+    const a=ri(2,12),m=ri(3,6),b=pick([2,3,4,6]),p=ri(1,m-1);
+    const g2=gcd(a,b),An=a/g2,Bd=b/g2,q=m-p;
+    const antw=An===1?`${fracHTML(1,Bd)}x^${q}`:(Bd===1?`${An}x^${q}`:`${fracHTML(An,Bd)}x^${q}`);
+    const antwtxt=An===1?`${fracTxt(1,Bd)}x^${q}`:(Bd===1?`${An}x^${q}`:`${fracTxt(An,Bd)}x^${q}`);
+    return{tag:'Algebra',type:'open',hint:'Vereenvoudig getal en macht apart',
+      vraag:`Vereenvoudig: <i>h</i>(x) = ${fracHTML(a,1)}x<sup>${m}</sup> / ${b}x<sup>${p}</sup>`,
+      tabel:null,antwoord:antwtxt,
+      uitleg:[`Getallen: ${a} / ${b} = ${fracHTML(An,Bd)}`,`Machten: x^${m} / x^${p} = x^${q}`,`Uitkomst: ${antw}`]};
+  }
+  if(type==='wortel-product'){
+    const a=pick([2,3,4,5]),b=pick([2,3,4,5]),prod=a*b;
+    return{tag:'Algebra',type:'mc',vraag:`Vereenvoudig: √${a} · √${b}`,tabel:null,
+      opties:[`√${prod}`,`√${a+b}`,`${a*b}`,`${Math.floor(Math.sqrt(prod))+1}`],correct:0,antwoord:`√${prod}`,
+      uitleg:[`√a · √b = √(a · b)`,`√${a} · √${b} = √${prod}`]};
+  }
+  const n=ri(2,4),p=ri(2,4);
+  return{tag:'Algebra',type:'open',hint:'Machten optellen bij vermenigvuldigen',
+    vraag:`Vereenvoudig: <i>g</i>(x) = x<sup>${n}</sup> · x<sup>${p}</sup>`,
+    tabel:null,antwoord:`x^${n+p}`,
+    uitleg:[`x^a · x^b = x^(a+b)`,`x^${n} · x^${p} = x^${n+p}`]};
+}
+
+function genHerleidKwadraat(){
+  const pa=pick([1,2,3,-1,-2]),pb=ri(-6,6),qa=pick([1,2,3,-1,-2]),qb=ri(-6,6);
+  const AA=pa*qa,BB=pa*qb+pb*qa,CC=pb*qb;
+  function poly2(A,B,C){
+    let s='';
+    s+=A===1?'x²':(A===-1?'-x²':`${A}x²`);
+    if(B!==0) s+=pml(B,'x');
+    if(C!==0) s+=pm(C);
+    return s||'0';
+  }
+  const ans=poly2(AA,BB,CC);
+  return{tag:'Algebra',type:'open',hint:'Schrijf als ax² + bx + c',
+    vraag:`Herleid tot ax² + bx + c:<br><i>f</i>(x) = (${pa===1?'':pa===-1?'-':pa}x ${pb>=0?'+ '+pb:'- '+Math.abs(pb)})(${qa===1?'':qa===-1?'-':qa}x ${qb>=0?'+ '+qb:'- '+Math.abs(qb)})`,
+    tabel:null,antwoord:ans,
+    uitleg:[`${pa}x · ${qa}x = ${AA}x²`,`${pa}x · ${qb} + ${pb} · ${qa}x = ${BB}x`,`${pb} · ${qb} = ${CC}`,`Uitkomst: ${ans}`]};
+}
+
+function genKwadratenABC(){
+  const p=pick([2,3,4,5,-2,-3,-4,-5]),type=pick(['som','verschil']);
+  if(type==='som'){
+    const ans=`x² + ${2*p}x + ${p*p}`;
+    return{tag:'Algebra',type:'open',hint:'Gebruik (a+b)² = a² + 2ab + b²',
+      vraag:`Schrijf zonder haakjes: (x + ${p})²`,tabel:null,antwoord:ans,
+      uitleg:[`(x + ${p})² = x² + 2·x·${p} + ${p}²`,`= x² + ${2*p}x + ${p*p}`]};
+  }
+  const q=Math.abs(p);
+  return{tag:'Algebra',type:'open',hint:'Gebruik (a-b)² = a² - 2ab + b²',
+    vraag:`Schrijf zonder haakjes: (x - ${q})²`,tabel:null,antwoord:`x² - ${2*q}x + ${q*q}`,
+    uitleg:[`(x - ${q})² = x² - 2·x·${q} + ${q}²`,`= x² - ${2*q}x + ${q*q}`]};
+}
+
+function genKwadraatVoltooien(){
+  const p=pick([-6,-4,-2,2,4,6,8,-8]),q=ri(-10,10);
+  const halfp=p/2,corr=q-halfp*halfp;
+  const pSign=halfp>=0?`+ ${halfp}`:`- ${Math.abs(halfp)}`;
+  const qSign=corr>=0?`+ ${corr}`:`- ${Math.abs(corr)}`;
+  const ans=`(x ${pSign})² ${qSign}`;
+  return{tag:'Algebra',type:'open',hint:'Schrijf als (x + p)² + q',
+    vraag:`Herleid tot (x + p)² + q:<br><i>g</i>(x) = x² + ${p}x + ${q}`,
+    tabel:null,antwoord:ans,
+    uitleg:[`Halve middenterm: ${p} / 2 = ${halfp}`,`(x ${pSign})² = x² + ${p}x + ${halfp*halfp}`,`Correctieterm: ${q} - ${halfp*halfp} = ${corr}`,`Uitkomst: ${ans}`]};
+}
+
+function genVereenvoudigBreuk(){
+  const a=ri(2,12),m=ri(3,6),b=pick([2,3,4,6]),p=ri(1,m-1);
+  const g2=gcd(a,b),An=a/g2,Bd=b/g2,q=m-p;
+  const antwtxt=An===1?(Bd===1?`x^${q}`:`${fracTxt(1,Bd)}x^${q}`):(Bd===1?`${An}x^${q}`:`${fracTxt(An,Bd)}x^${q}`);
+  const antwHTML=An===1?(Bd===1?`x^${q}`:`${fracHTML(1,Bd)}x^${q}`):(Bd===1?`${An}x^${q}`:`${fracHTML(An,Bd)}x^${q}`);
+  return{tag:'Algebra',type:'open',hint:'Vereenvoudig getal én machten apart',
+    vraag:`Vereenvoudig: <i>q</i>(x) = ${fracHTML(a,1,'x<sup>'+m+'</sup>')} / (${b}x<sup>${p}</sup>)`,
+    tabel:null,antwoord:antwtxt,
+    uitleg:[`Getallen: ${fracHTML(a,b)} = ${fracHTML(An,Bd)}`,`Machten: x^${m} / x^${p} = x^${q}`,`Uitkomst: ${antwHTML}`]};
+}
+
+function genHerleidProduct(){
+  const a=pick([2,3,-2]),b=ri(1,6),c=ri(-5,5);
+  const AA=a,BB=a*c+b,CC=b*c;
+  function poly3(A,B,C){
+    let s=A===1?'x²':(A===-1?'-x²':`${A}x²`);
+    if(B!==0) s+=pml(B,'x');
+    if(C!==0) s+=pm(C);
+    return s;
+  }
+  const ans=poly3(AA,BB,CC);
+  return{tag:'Algebra',type:'open',hint:'Schrijf als ax² + bx + c',
+    vraag:`Herleid tot ax² + bx + c:<br><i>f</i>(x) = ${a}(x + ${b})(x + ${c})`,
+    tabel:null,antwoord:ans,
+    uitleg:[`Haakjes: (x + ${b})(x + ${c}) = x² + ${b+c}x + ${b*c}`,`× ${a}: ${ans}`]};
+}
+
+nextQuestion();
+</script>
